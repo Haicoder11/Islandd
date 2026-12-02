@@ -28,12 +28,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         val btnStart = Button(this).apply {
-            text = "⚡ BẬT ĐẢO TEST"
+            text = "BAT DAO TEST"
             setOnClickListener { checkPermissionAndPushIsland() }
         }
 
         val btnStop = Button(this).apply {
-            text = "❌ TẮT ĐẢO"
+            text = "TAT DAO"
             setOnClickListener {
                 val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 nm.cancel(1001)
@@ -59,8 +59,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun checkPermissionAndPushIsland() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101)
+            val granted = ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                ActivityCompat.requestPermissions(
+                    this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 101
+                )
                 return
             }
         }
@@ -73,53 +78,44 @@ class MainActivity : AppCompatActivity() {
           "param_v2": {
             "protocol": 1,
             "business": "custom_island",
-            "ticker": "Đang chạy",
+            "ticker": "Dang chay",
             "island": {
               "islandProperty": 1,
               "bigIslandArea": {
                 "imageTextInfoLeft": {
                   "type": 1,
-                  "picInfo": {
-                    "type": 1,
-                    "pic": "icon_main"
-                  },
-                  "textInfo": {
-                    "title": "Đang chạy",
-                    "showHighlightColor": true
-                  }
+                  "picInfo": { "type": 1, "pic": "icon_main" },
+                  "textInfo": { "title": "Dang chay", "showHighlightColor": true }
                 }
               },
               "smallIslandArea": {
-                "picInfo": {
-                  "type": 1,
-                  "pic": "icon_main"
-                }
+                "picInfo": { "type": 1, "pic": "icon_main" }
               }
             }
           }
         }
         """.trimIndent()
 
+        val icon = Icon.createWithResource(this, android.R.drawable.ic_dialog_info)
         val picsBundle = Bundle().apply {
-            putParcelable(
-                "miui.focus.pic_icon_main",
-                Icon.createWithResource(this, android.R.drawable.ic_dialog_info)
-            )
+            putParcelable("miui.focus.pic_icon_main", icon)
+        }
+
+        val extras = Bundle().apply {
+            putString("miui.focus.param", islandJson)
+            putBundle("miui.focus.pics", picsBundle)
         }
 
         val notification = NotificationCompat.Builder(this, channelId)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("HyperIsland")
-            .setContentText("Đang chạy 24/7")
+            .setContentText("Dang chay 24/7")
             .setOngoing(true)
-            .addExtras(Bundle().apply {
-                putString("miui.focus.param", islandJson)
-                putBundle("miui.focus.pics", picsBundle)
-            })
+            .addExtras(extras)
             .build()
 
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         nm.notify(1001, notification)
-        Toast.makeText(this, "Đã gửi lệnh lên đảo!", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "Da gui lenh len dao!", Toast.LENGTH_SHORT).show()
     }
 }
